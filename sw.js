@@ -1,4 +1,4 @@
-const prefix='podcast-learning-shell-',version=prefix+'1'
+const prefix='podcast-learning-shell-',version=prefix+'2'
 const files=['./','index.html','style.css','app.js','player.js','storage.js','importer.js','vendor/jszip.min.js','manifest.json','icons/180.png','icons/192.png','icons/512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(version)

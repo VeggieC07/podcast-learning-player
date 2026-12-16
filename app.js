@@ -60,7 +60,7 @@ $('data').onchange=async e=>{
  try{
   const d=JSON.parse(await f.text())
   if(d.version!==1||!Array.isArray(d.progress)||!Array.isArray(d.words)||!d.progress.every(x=>typeof x.id==='string'&&Number.isFinite(x.seconds)&&x.seconds>=0)||!d.words.every(x=>['id','word','sentence','translation','context_meaning','title'].every(k=>typeof x[k]==='string')&&Number.isFinite(x.start)))throw Error()
-  if(confirm('合并生词并覆盖备份中同名节目的进度？')){await db.restore(d);modal.close();await refresh();toast('学习记录已恢复')}
+  if(confirm('合并生词并覆盖备份中同名节目的进度？')){await db.restore(d);localStorage.removeItem("latest");modal.close();await refresh();toast('学习记录已恢复')}
  }catch{alert('无法读取学习记录，请检查备份文件。')}finally{e.target.value=''}
 }
 async function refresh(){
@@ -88,13 +88,21 @@ $('add').onclick=()=>{
 }
 $('file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
- const btn=$('add'),orig=btn.innerHTML;btn.disabled=true;btn.textContent='正在导入…'
+ $('toast').hidden=true;const btn=$('add'),orig=btn.innerHTML;btn.disabled=true;btn.textContent='正在导入…'
  try{
   const m=await load(file);await refresh();await openEpisode(m,explain)
  }catch(err){toast(err.name==='QuotaExceededError'?'存储空间不足':err instanceof SyntaxError?'节目 JSON 格式错误':err.message)}
  finally{btn.disabled=false;btn.innerHTML=orig;e.target.value=''}
 }
-refresh().catch(()=>toast('本地存储不可用，请检查浏览器设置'))
+async function start(){
+ const checkpoint=JSON.parse(localStorage.getItem('latest')||'null')
+ if(checkpoint){
+  const last=await db.get('progress',checkpoint.id)
+  if(!last||last.updated<checkpoint.updated)await db.put('progress',checkpoint)
+ }
+ await refresh()
+}
+start().catch(()=>toast('本地存储不可用，请检查浏览器设置'))
 async function offline(){
  try{
   await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})

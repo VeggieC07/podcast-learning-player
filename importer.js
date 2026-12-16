@@ -5,7 +5,7 @@ export async function load(file){
  requireOK(file.size>100 && file.size<512*1024**2,'请选择小于 512 MB 的节目 ZIP 包')
  const space=await navigator.storage?.estimate?.().catch(()=>null)
  if(space)requireOK(space.quota-space.usage>file.size,'可用空间不足，请先清理本机空间')
- const zip=await JSZip.loadAsync(file).catch(()=>null)
+ const zip=await JSZip.loadAsync(await file.arrayBuffer()).catch(()=>null)
  const names=['metadata.json','transcript.json','vocabulary.json','audio.mp3']
  requireOK(zip&&names.every(n=>zip.file(n)&&zip.file(n).unsafeOriginalName===n))
  const sizes=names.map(n=>zip.file(n)._data.uncompressedSize)
@@ -24,7 +24,8 @@ export async function load(file){
  }
  for(const v of vocab)requireOK(ids.has(v.segment_id)&&[v.word,v.translation,v.pos,v.context_meaning,v.lemma].every(text)&&ids.get(v.segment_id).text.toLowerCase().includes(v.word.toLowerCase()),'词汇与原句不匹配')
  // JSZip 3.10 STORE delivers a view of the archive. Avoid extra base64 copies.
- const bytes=await zip.file(names[3]).async('uint8array')
+ const entry=zip.file(names[3])
+ const bytes=entry._data.compression.magic==='\x00\x00'?entry._data.compressedContent:await entry.async('uint8array')
  requireOK(bytes.length===sizes[3]&&((bytes[0]===73&&bytes[1]===68&&bytes[2]===51)||(bytes[0]===255&&(bytes[1]&224)===224)),'音频无效')
  if(m.audio_sha256){
   const hash=await crypto.subtle.digest('SHA-256',bytes)
@@ -41,6 +42,8 @@ export async function load(file){
   })
   requireOK(Math.abs(probe.duration-m.duration_seconds)<Math.max(3,m.duration_seconds*.003),'音频时长与节目包不符')
  }finally{probe.removeAttribute('src');probe.load();URL.revokeObjectURL(url)}
- await db.add(m,{rows,vocab,blob})
+ // Some WebKit environments stall while committing a large Blob to IndexedDB.
+ // Store its raw binary payload and reconstruct the Blob at playback.
+ await db.add(m,{rows,vocab,bytes:bytes.slice().buffer})
  return m
 }

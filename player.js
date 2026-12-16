@@ -29,7 +29,9 @@ export function toast(msg){
 export function save(){
  if(!m||!ready)return
  last=Date.now()
- return db.put('progress',{id:m.episode_id,title:m.title,seconds:audio.currentTime,updated:last}).catch(()=>toast('进度写入失败，请检查空间'))
+ const record={id:m.episode_id,title:m.title,seconds:audio.currentTime,updated:last}
+ try{localStorage.setItem('latest',JSON.stringify(record))}catch{}
+ return db.put('progress',record).catch(()=>toast('进度写入失败，请检查空间'))
 }
 function follow(){
  if(idx<0)return
@@ -69,7 +71,7 @@ $('repeat').onclick=()=>{
 }
 $('prev').onclick=()=>seek(audio.currentTime-10)
 $('next').onclick=()=>seek(audio.currentTime+10)
-$('play').onclick=()=>audio.paused?play():audio.pause()
+$('play').onclick=()=>audio.paused?play():(audio.pause(),save())
 bar.oninput=()=>{drag=true;$('current').textContent=time(+bar.value)}
 bar.onchange=()=>{drag=false;seek(+bar.value)}
 bar.onpointercancel=()=>{drag=false}
@@ -144,10 +146,13 @@ export async function openEpisode(meta,show){
  $('show').textContent=m.podcast+(m.episode_number?' · '+m.episode_number:'')
  $('title').textContent=m.title;$('title').title=m.title
  $('speed').textContent='1×';screen(true);reader.scrollTop=0
+ $('total').textContent='';$('current').textContent=time(p?.seconds||0)
+ $('play').disabled=true
  audio.onloadedmetadata=()=>{
+  $('play').disabled=false
   bar.max=audio.duration;$('total').textContent=time(audio.duration)
   audio.currentTime=p&&p.seconds<audio.duration-.2?p.seconds:0
   ready=true;last=Date.now();sync();follow()
  }
- audio.src=url=URL.createObjectURL(data.blob);audio.load();media(meta)
+ audio.src=url=URL.createObjectURL(data.blob||new Blob([data.bytes],{type:'audio/mpeg'}));audio.load();media(meta)
 }
