@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#365ade"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src blob:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>Podcast Learning</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
+<link rel="stylesheet" href="style.css"><script src="vendor/jszip.min.js" defer></script><script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+<header><button id="back" hidden aria-label="返回节目库" data-icon="back"></button>
+<div id="brand"><img src="icons/180.png" width="36" height="36" alt="">Podcast Learning</div>
+<div id="heading" hidden><small id="show"></small><strong id="title"></strong></div>
+<button id="settings" aria-label="设置" data-icon="settings"></button></header>
+<section id="library">
+<div class="row"><h1>节目库</h1><button id="add" class="primary"><i data-icon="plus"></i>导入节目</button></div>
+<input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+<div id="list"></div>
+<div id="empty" hidden><div class="sleeve"><div class="tape"><div class="reels"></div><div class="bars"></div></div></div>
+<h2>导入第一期播客</h2><p>从「文件」中选择节目 ZIP 包<br>音频、英文稿和翻译一起保存在本机</p></div>
+<p id="offline" role="status">正在准备离线资源…</p><p id="space"></p>
+</section>
+<section id="reader" hidden aria-label="同步逐字稿"></section>
+<footer hidden><button id="follow" hidden>回到当前句</button>
+<input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="播放进度">
+<div class="row times"><span id="current">0:00</span><span id="total"></span></div>
+<nav><button id="speed" aria-label="倍速">1×</button><button id="prev" data-icon="prev" aria-label="后退十秒"></button>
+<button id="play" data-icon="play" aria-label="播放"></button><button id="next" data-icon="next" aria-label="前进十秒"></button>
+<button id="repeat" data-icon="loop" aria-label="循环当前句" aria-pressed="false"></button></nav></footer>
+<audio id="audio" preload="metadata"></audio>
+</main>
+<dialog id="modal"><div class="row"><h2 id="label"></h2><button id="close" data-icon="close" aria-label="关闭"></button></div>
+<div id="options" hidden>
+<label>查看翻译时暂停<input id="pause" type="checkbox"></label>
+<label>外观<select id="theme"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+<button id="saved">生词本</button><button id="backup">导出学习记录 · JSON</button><button id="restore">恢复学习记录</button><input id="data" type="file" accept=".json" hidden>
+<p>点击英文展开翻译，再点有下划线的词查看释义。点时间戳跳转。请保留节目包，定期导出记录，防止系统清理本机数据。</p></div>
+<div id="detail"></div></dialog><div role="status" hidden id="toast"></div>
+</body></html>
