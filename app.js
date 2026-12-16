@@ -1,11 +1,11 @@
 import * as db from './storage.js'
 import {load} from './importer.js'
-import {$,icon,el,openEpisode,exit,toast,time,save} from './player.js'
+import {glossary,$,icon,el,openEpisode,exit,toast,time,save} from './player.js'
 for(const e of document.querySelectorAll('[data-icon]'))icon(e,e.dataset.icon)
 const modal=$('modal'),detail=$('detail')
 function sheet(title,options=false){
  $('label').textContent=title;detail.replaceChildren();$('options').hidden=!options
- if(!modal.open)modal.showModal()
+ if(!modal.open)modal.showModal();modal.scrollTop=0
 }
 $('close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal&&e.clientY<modal.getBoundingClientRect().top)modal.close()}
@@ -34,7 +34,30 @@ async function explain(m,row,term){
    has=!has;update()
   }finally{btn.disabled=false}
  }
- detail.append(el('strong','',term.pos+' · '+term.translation),el('p','',term.context_meaning),btn)
+ detail.append(el('strong','',term.pos+' · '+term.translation),el('p','',term.context_meaning),el('p','example',row.text),el('small','',time(row.start)),btn)
+}
+$('dictionary').onclick=()=>{
+ const entries=glossary()
+ const input=el('input','lookup'),results=el('div','results')
+ input.type='search';input.placeholder='搜英文、词组或中文';input.setAttribute('aria-label',input.placeholder)
+ sheet('本集离线词典')
+ detail.append(input,results)
+ function refreshTerms(){
+  const q=input.value.trim().toLowerCase()
+  const seen=new Set()
+  results.replaceChildren()
+  for(const {v,row,meta} of entries){
+   const key=v.lemma+' '+v.translation
+   if(seen.has(key)||!(key+' '+v.word).toLowerCase().includes(q))continue
+   seen.add(key)
+   const b=el('button','definition')
+   b.append(el('strong','',v.word),el('span','',v.translation))
+   b.onclick=()=>explain(meta,row,v)
+   results.append(b)
+  }
+  if(!seen.size)results.append(el('p','','本集未收录这个词。'))
+ }
+ input.oninput=refreshTerms;refreshTerms()
 }
 $('saved').onclick=async()=>{
  const words=await db.all('words')

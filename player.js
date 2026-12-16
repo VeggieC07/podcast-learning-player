@@ -20,6 +20,7 @@ export function icon(e,k){
  e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+paths[k]+'" '+(solid?'fill="currentColor"':'fill="none" stroke="currentColor"')+'/>'+(['prev','next'].includes(k)?'<text x="12" y="16" text-anchor="middle" fill="currentColor" font-size="8" font-weight="bold">10</text>':'')+'</svg>'
 }
 const audio=$('audio'),bar=$('seek'),reader=$('reader'),footer=document.querySelector('footer')
+let vocabulary=[]
 let m,rows=[],idx=-1,loop=-1,browsing=false,drag=false,last=0,tick,ready=false,url
 let notice
 export function toast(msg){
@@ -97,10 +98,14 @@ function media(meta){
   try{s.setActionHandler(k,meta?fn:null)}catch{}
  }
 }
+export function glossary(){
+ const index=new Map(rows.map(r=>[r.id,r]))
+ return vocabulary.map(v=>({v,row:index.get(v.segment_id),meta:m}))
+}
 export function exit(){
  audio.pause();save();ready=false;clearInterval(tick);m=null;rows=[];idx=-1;drag=false;repeat(-1);media(null)
  audio.removeAttribute('src');audio.load();URL.revokeObjectURL(url)
- reader.replaceChildren();screen(false)
+ vocabulary=[];$('dictionary').hidden=true;reader.replaceChildren();screen(false)
 }
 function screen(open){
  for(const e of [reader,footer,$('back'),$('heading')])e.hidden=!open
@@ -139,7 +144,7 @@ export async function openEpisode(meta,show){
  const [data,p]=await Promise.all([db.get('media',meta.episode_id),db.get('progress',meta.episode_id)])
  if(!data)return toast('本机缺少音频，请重新导入')
  if(m)exit()
- m=meta;rows=data.rows;browse(false)
+ m=meta;rows=data.rows;vocabulary=data.vocab;$('dictionary').hidden=!vocabulary.length;browse(false)
  const dict=new Map()
  for(const v of data.vocab){if(!dict.has(v.segment_id))dict.set(v.segment_id,[]);dict.get(v.segment_id).push(v)}
  reader.replaceChildren(...rows.map(row=>render(row,dict.get(row.id)||[],show)))
