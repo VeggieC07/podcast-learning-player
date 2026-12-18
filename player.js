@@ -1,4 +1,4 @@
-import * as db from './storage.js?v=4'
+import * as db from './storage.js?v=5'
 export const $=id=>document.getElementById(id)
 export function el(tag,cls='',str=''){
  const e=document.createElement(tag);e.className=cls;e.textContent=str;return e
@@ -162,7 +162,7 @@ function render(row,terms,show){
  a.append(b,en,note);return a
 }
 export async function openEpisode(meta,show){
- const [data,p]=await Promise.all([db.get('media',meta.episode_id),db.get('progress',meta.episode_id)])
+ const [data,p]=await Promise.all([db.media(meta.episode_id),db.get('progress',meta.episode_id)])
  if(!data)return toast('本机缺少音频，请重新导入')
  if(m)exit()
  m=meta;rows=meta.supplement?.rows||data.rows;vocabulary=meta.supplement?.vocab||data.vocab;$('dictionary').hidden=false;browse(false)

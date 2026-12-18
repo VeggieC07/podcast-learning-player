@@ -1,7 +1,7 @@
-import {lookup} from './dictionary.js?v=4'
-import * as db from './storage.js?v=4'
-import {load} from './importer.js?v=4'
-import {glossary,$,icon,el,openEpisode,exit,toast,time,save} from './player.js?v=4'
+import {lookup} from './dictionary.js?v=5'
+import * as db from './storage.js?v=5'
+import {load} from './importer.js?v=5'
+import {glossary,$,icon,el,openEpisode,exit,toast,time,save} from './player.js?v=5'
 for(const e of document.querySelectorAll('[data-icon]'))icon(e,e.dataset.icon)
 const modal=$('modal'),detail=$('detail')
 function sheet(title,options=false){

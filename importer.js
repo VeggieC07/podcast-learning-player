@@ -1,4 +1,4 @@
-import * as db from './storage.js?v=4'
+import * as db from './storage.js?v=5'
 const requireOK=(x,msg='节目包格式错误或内容不完整')=>{if(!x)throw Error(msg)}
 const text=x=>typeof x==='string'&&x.trim().length>0
 export async function load(file){
@@ -55,6 +55,6 @@ export async function load(file){
  }finally{probe.removeAttribute('src');probe.load();URL.revokeObjectURL(url)}
  // Some WebKit environments stall while committing a large Blob to IndexedDB.
  // Store its raw binary payload and reconstruct the Blob at playback.
- await db.add(m,{rows,vocab,bytes:bytes.slice().buffer})
+ await db.add(m,{rows,vocab,bytes})
  return m
 }

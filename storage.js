@@ -18,11 +18,29 @@ export const all=k=>tx(k,'readonly',s=>s(k).getAll())
 export const get=(k,id)=>tx(k,'readonly',s=>s(k).get(id))
 export const put=(k,item)=>tx(k,'readwrite',s=>s(k).put(item,item.id))
 export const forget=(k,id)=>tx(k,'readwrite',s=>s(k).delete(id))
-export const add=(m,data)=>tx(['library','media'],'readwrite',s=>{
- s('library').add(m,m.episode_id);s('media').add(data,m.episode_id)
+// Keep each IndexedDB value small even with long, high-bitrate MP3s.
+// The legacy single-record shape remains readable, so no database migration is needed.
+const audioRange=id=>IDBKeyRange.bound([id,0],[id,Number.MAX_SAFE_INTEGER])
+const BLOCK=16*1024*1024
+export const add=(m,{rows,vocab,bytes})=>tx(['library','media'],'readwrite',s=>{
+ const id=m.episode_id,store=s('media')
+ s('library').add(m,id)
+ const blocks=Math.ceil(bytes.byteLength/BLOCK)
+ store.add({rows,vocab,blocks,size:bytes.byteLength},id)
+ for(let part=0;part<blocks;part++){
+  store.add(bytes.slice(part*BLOCK,(part+1)*BLOCK).buffer,[id,part])
+ }
 })
+export async function media(id){
+ const data=await get('media',id)
+ if(!data||!data.blocks)return data
+ const parts=await tx('media','readonly',s=>s('media').getAll(audioRange(id)))
+ if(parts.length!==data.blocks||parts.reduce((sum,b)=>sum+b.byteLength,0)!==data.size)return null
+ data.blob=new Blob(parts,{type:'audio/mpeg'})
+ return data
+}
 export const remove=id=>tx(['library','media'],'readwrite',s=>{
- s('library').delete(id);s('media').delete(id)
+ s('library').delete(id);s('media').delete(id);s('media').delete(audioRange(id))
 })
 export const restore=data=>tx(['words','progress'],'readwrite',s=>{
  for(const k of ['words','progress'])for(const item of data[k])s(k).put(item,item.id)
