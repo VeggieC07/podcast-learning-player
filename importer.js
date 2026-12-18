@@ -1,10 +1,10 @@
-import * as db from './storage.js'
+import * as db from './storage.js?v=4'
 const requireOK=(x,msg='节目包格式错误或内容不完整')=>{if(!x)throw Error(msg)}
 const text=x=>typeof x==='string'&&x.trim().length>0
 export async function load(file){
  requireOK(file.size>100 && file.size<512*1024**2,'请选择小于 512 MB 的节目 ZIP 包')
  const space=await navigator.storage?.estimate?.().catch(()=>null)
- if(space)requireOK(space.quota-space.usage>file.size,'可用空间不足，请先清理本机空间')
+
  const zip=await JSZip.loadAsync(await file.arrayBuffer()).catch(()=>null)
  const names=['metadata.json','transcript.json','vocabulary.json','audio.mp3']
  requireOK(zip&&names.every(n=>zip.file(n)&&zip.file(n).unsafeOriginalName===n))
@@ -13,7 +13,11 @@ export async function load(file){
  const read=async n=>JSON.parse(await zip.file(n).async('string'))
  const m=await read(names[0]),id=m.episode_id
  requireOK(m.schema_version===1&&[id,m.title,m.podcast,m.language].every(text)&&Number.isFinite(m.duration_seconds)&&m.duration_seconds>0)
- requireOK(!await db.get('library',id),'该节目已在节目库中。重新导入前请先删除原节目。')
+ const prior=await db.get('library',id)
+ const revision=Number.isSafeInteger(m.content_revision)?m.content_revision:1
+ const upgrade=prior&&m.audio_sha256&&prior.audio_sha256===m.audio_sha256&&revision>(prior.content_revision||1)
+ requireOK(!prior||upgrade,'该节目已在节目库中。若要更换录音版本，请先删除原节目。')
+ if(space&&!upgrade)requireOK(space.quota-space.usage>file.size,'可用空间不足，请先清理本机空间')
  const rows=await read(names[1]),vocab=await read(names[2])
  const ids=new Map()
  requireOK(Array.isArray(rows)&&rows.length&&rows.length<=15000&&Array.isArray(vocab))
@@ -31,6 +35,13 @@ export async function load(file){
   const hash=await crypto.subtle.digest('SHA-256',bytes)
   requireOK(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')===m.audio_sha256,'音频校验失败')
  }
+ if(upgrade){
+  requireOK(Math.abs(prior.duration_seconds-m.duration_seconds)<0.2,'新版时长不匹配')
+  const item={...m,supplement:{rows,vocab}}
+  await db.updateEdition(item)
+  return item
+ }
+ delete m.supplement
  const blob=new Blob([bytes],{type:'audio/mpeg'})
  const probe=new Audio(),url=URL.createObjectURL(blob)
  try{

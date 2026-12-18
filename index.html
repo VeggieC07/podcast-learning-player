@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src blob:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'">
 <title>Podcast Learning</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
-<link rel="stylesheet" href="style.css"><script src="vendor/jszip.min.js" defer></script><script type="module" src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=4"><script src="vendor/jszip.min.js" defer></script><script type="module" src="app.js?v=4"></script>
 </head>
 <body>
 <main>
@@ -35,7 +35,7 @@
 <div id="options" hidden>
 <label>查看翻译时暂停<input id="pause" type="checkbox"></label>
 <label>外观<select id="theme"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
-<button id="dictionary" hidden>本集离线词典</button><button id="saved">生词本</button><button id="backup">导出学习记录 · JSON</button><button id="restore">恢复学习记录</button><input id="data" type="file" accept=".json" hidden>
-<p>点击英文展开翻译，再点有下划线的词查看释义。点时间戳跳转。请保留节目包，定期导出记录，防止系统清理本机数据。</p></div>
+<button id="dictionary" hidden>离线词典</button><button id="saved">生词本</button><button id="backup">导出学习记录 · JSON</button><button id="restore">恢复学习记录</button><input id="data" type="file" accept=".json" hidden>
+<p>轻点英文展开译文，再点任意单词查词。蓝色下划线标出本集重点词组。点时间戳跳转。请保留节目包，定期导出记录，防止系统清理本机数据。</p><small>英汉词库 · ECDICT 与补充词条</small></div>
 <div id="detail"></div></dialog><div role="status" hidden id="toast"></div>
 </body></html>

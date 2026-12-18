@@ -27,3 +27,15 @@ export const remove=id=>tx(['library','media'],'readwrite',s=>{
 export const restore=data=>tx(['words','progress'],'readwrite',s=>{
  for(const k of ['words','progress'])for(const item of data[k])s(k).put(item,item.id)
 })
+
+export const updateEdition=item=>tx(['library'],'readwrite',s=>{
+ const store=s('library')
+ const request=store.get(item.episode_id)
+ request.onsuccess=()=>{
+  const current=request.result
+  if(current?.audio_sha256!==item.audio_sha256||(current.content_revision||1)>=item.content_revision){
+   store.transaction.abort();return
+  }
+  store.put(item,item.episode_id)
+ }
+})

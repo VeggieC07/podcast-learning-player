@@ -38,3 +38,9 @@ button{-webkit-tap-highlight-color:transparent} .en{-webkit-user-select:none;use
 .definition{display:flex;width:100%;justify-content:space-between;text-align:left;border-bottom:1px solid var(--line);padding:9px 0;gap:16px}
 .definition span{font-size:14px;color:var(--sub);text-align:right}.example{font:18px/1.5 Georgia,serif;color:var(--ink)}
 #detail>.primary{display:flex;margin-top:12px}
+.note{padding-top:4px}.hide-zh,.more,.dict-tag{font-size:14px;color:var(--accent);font-weight:600}
+.hide-zh{min-height:36px}.token:active,.term:active{background:var(--tint);border-radius:3px}
+.senses{white-space:pre-line;font-size:17px;line-height:1.7;color:var(--ink)}
+.parts,.general{padding:0;overflow:visible}.parts{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{color:var(--accent);background:var(--tint);padding:5px 12px;min-height:38px}
+#detail,.row h2{overflow-wrap:anywhere}.translation{line-height:1.7}.more{display:flex;margin:6px auto 0}

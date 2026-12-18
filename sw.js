@@ -1,5 +1,5 @@
-const prefix='podcast-learning-shell-',version=prefix+'3'
-const files=['./','index.html','style.css','app.js','player.js','storage.js','importer.js','vendor/jszip.min.js','manifest.json','icons/180.png','icons/192.png','icons/512.png']
+const prefix='podcast-learning-shell-',version=prefix+'4'
+const files=['./','index.html','style.css','app.js','player.js','storage.js','importer.js','vendor/jszip.min.js','dictionary.js','vendor/ecdict.zip','manifest.json','icons/180.png','icons/192.png','icons/512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(version)
  await c.addAll(files.map(f=>new Request(f,{cache:'reload'})))

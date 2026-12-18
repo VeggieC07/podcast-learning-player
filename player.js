@@ -1,4 +1,4 @@
-import * as db from './storage.js'
+import * as db from './storage.js?v=4'
 export const $=id=>document.getElementById(id)
 export function el(tag,cls='',str=''){
  const e=document.createElement(tag);e.className=cls;e.textContent=str;return e
@@ -123,30 +123,51 @@ function render(row,terms,show){
    if(!ranges.some(r=>r.start<end&&r.end>start))ranges.push({start,end,term})
   }
  }
- let pos=0
- for(const {start,end,term} of ranges.sort((x,y)=>x.start-y.start)){
-  const span=el('span','term',row.text.slice(start,end))
-  span.onclick=e=>{if(!zh.hidden){e.stopPropagation();show(m,row,term)}}
-  en.append(row.text.slice(pos,start),span);pos=end
- }
- en.append(row.text.slice(pos))
- en.onclick=()=>{
-  zh.hidden=!zh.hidden;en.setAttribute('aria-expanded',String(!zh.hidden))
-  if(!zh.hidden){
-   if($('pause').checked)audio.pause()
-   const cut=zh.getBoundingClientRect().bottom-reader.getBoundingClientRect().bottom
-   if(cut>0)reader.scrollTop+=cut+16
+ // Only create word targets for an expanded sentence. Keep the full reader light.
+ const hide=el('button','hide-zh','收起译文')
+ const note=el('div','note')
+ note.append(zh,hide);note.hidden=true
+ en.textContent=row.text
+ function expand(on){
+  en.setAttribute('aria-expanded',String(on))
+  zh.hidden=note.hidden=!on
+  if(!on){en.textContent=row.text;return}
+  en.replaceChildren()
+  function plain(str){
+   let at=0
+   for(const hit of str.matchAll(/[a-zA-ZÀ-ÖØ-öø-ÿ]+(?:[’'‑-][a-zA-ZÀ-ÖØ-öø-ÿ]+)*/g)){
+    en.append(str.slice(at,hit.index),el('span','token',hit[0]))
+    at=hit.index+hit[0].length
+   }
+   en.append(str.slice(at))
   }
+  let pos=0
+  for(const {start,end,term} of ranges.sort((x,y)=>x.start-y.start)){
+   const span=el('span','term',row.text.slice(start,end))
+   span.onclick=e=>{e.stopPropagation();show(m,row,term)}
+   plain(row.text.slice(pos,start));en.append(span);pos=end
+  }
+  plain(row.text.slice(pos))
+  if($('pause').checked)audio.pause()
+  const cut=note.getBoundingClientRect().bottom-reader.getBoundingClientRect().bottom
+  if(cut>0)reader.scrollTop+=cut+12
  }
- a.append(b,en,zh);return a
+ hide.onclick=()=>expand(false)
+ zh.onclick=()=>expand(false)
+ en.onclick=e=>{
+  if(!note.hidden&&e.target.classList.contains('token')){
+   show(m,row,{word:e.target.textContent,dictionary:true})
+  }else expand(note.hidden)
+ }
+ a.append(b,en,note);return a
 }
 export async function openEpisode(meta,show){
  const [data,p]=await Promise.all([db.get('media',meta.episode_id),db.get('progress',meta.episode_id)])
  if(!data)return toast('本机缺少音频，请重新导入')
  if(m)exit()
- m=meta;rows=data.rows;vocabulary=data.vocab;$('dictionary').hidden=!vocabulary.length;browse(false)
+ m=meta;rows=meta.supplement?.rows||data.rows;vocabulary=meta.supplement?.vocab||data.vocab;$('dictionary').hidden=false;browse(false)
  const dict=new Map()
- for(const v of data.vocab){if(!dict.has(v.segment_id))dict.set(v.segment_id,[]);dict.get(v.segment_id).push(v)}
+ for(const v of vocabulary){if(!dict.has(v.segment_id))dict.set(v.segment_id,[]);dict.get(v.segment_id).push(v)}
  reader.replaceChildren(...rows.map(row=>render(row,dict.get(row.id)||[],show)))
  $('show').textContent=m.podcast+(m.episode_number?' · '+m.episode_number:'')
  $('title').textContent=m.title;$('title').title=m.title
